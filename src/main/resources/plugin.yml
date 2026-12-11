@@ -1,0 +1,73 @@
+name: CrystalTrainer
+version: '${version}'
+main: crystaltrainer.CrystalTrainer
+api-version: '26.3'
+description: "Turns a server into a crystal and respawn-anchor PvP practice ground."
+website: https://github.com/Tann2019/crystal-trainer
+authors: [Tan2019]
+commands:
+  practice:
+    description: List every practice command
+    aliases: [cpvp]
+  kit:
+    description: Load a kit, save/reset your layout, or build custom kits
+    usage: /kit [name] | /kit save | /kit reset | /kit list | /kit create [kit] | /kit edit <name> | /kit delete <name>
+  kits:
+    description: Open the kit and armor build menu
+    aliases: [menu]
+  build:
+    description: Pick your armor enchant build
+    usage: /build <prot|blastlegs|blast>
+  autokit:
+    description: Toggle getting your kit automatically on join and respawn
+  rtp:
+    description: Random teleport into the open world
+    aliases: [wild]
+  battle:
+    description: Teleport your party (or everyone) to a random open-world spot and fight
+    usage: /battle [kit] [teams] | /battle all [kit] [teams] | /battle stop
+  party:
+    description: Party commands
+    usage: /party <invite|accept|leave|kick|list|disband> [player]
+    aliases: [p]
+  spawn:
+    description: Go back to spawn
+    aliases: [hub, lobby]
+  stats:
+    description: Kills, deaths and totem pops
+    usage: /stats [player]
+  top:
+    description: Leaderboard
+    usage: /top [kills|pops|best|kdr]
+  shop:
+    description: Quick-buy shop - totems, xp bottles, crystals, armor
+    aliases: [qb, buy, quickbuy]
+  bal:
+    description: Your money
+    aliases: [balance, money]
+    usage: /bal [player]
+  eco:
+    description: Give or set someone's money (ops)
+    usage: /eco give|set <player> <amount>
+    permission: crystaltrainer.eco
+  queue:
+    description: Get paired with a random opponent for a 1v1
+    usage: /queue [kit] | /queue leave
+    aliases: [q, unranked]
+  duel:
+    description: Challenge a player to a 1v1
+    usage: /duel <player> [kit] | /duel accept
+  buildspawn:
+    description: Build the floating spawn island here and make it world spawn (ops)
+    permission: crystaltrainer.admin
+  dummy:
+    description: Spawn a training dummy that shows the damage you deal
+    usage: /dummy [prot|blastlegs|blast] | /dummy clear
+permissions:
+  crystaltrainer.battle.all:
+    description: Pull everyone online into a battle with /battle all
+    default: true
+  crystaltrainer.admin:
+    default: op
+  crystaltrainer.eco:
+    default: op

@@ -1,0 +1,230 @@
+# CrystalTrainer - crystal / respawn-anchor PvP practice.
+# After editing, restart the server.
+
+# !!! Only turn this on for a server that is JUST for practice. CrystalTrainer replaces every
+# player's inventory when they join and respawn, sends them to spawn, shrinks the world border
+# and changes game rules. On a survival server that deletes everyone's items.
+practice-server: false
+
+# Players can't be hurt, build or blow up blocks this many blocks around world spawn.
+spawn-safe-radius: 30
+# Diameter of the world border. RTP and battles stay inside it.
+world-border: 6000
+# Always send players to spawn when they join.
+join-at-spawn: true
+
+rtp:
+  min-radius: 300
+  max-radius: 2500
+  cooldown-seconds: 8
+
+battle:
+  spread: 14              # how far apart players land (blocks from the centre)
+  countdown: 5            # seconds frozen before "FIGHT"
+  return-to-spawn-after: 6  # seconds after the winner is decided
+
+combat-tag-seconds: 15    # no /kit, /spawn, /rtp while tagged; logging out while tagged kills you
+drop-items-on-death: false
+spawn-monsters: false     # hostile mobs in the open world
+
+# ---------------------------------------------------------------------------
+# Custom kit editor (/kits, /kit create). Players build their own kits from an
+# item picker and enchant / rename / trim anything. Custom kits work in /kit,
+# /duel and /battle; the /queue always uses the server kits below.
+# ---------------------------------------------------------------------------
+editor:
+  custom-kits: 5                    # slots per player (max 7)
+  allow-over-max-levels: false      # true = up to level 10, e.g. Sharpness X
+  allow-conflicting-enchants: false # true = e.g. Protection + Blast Prot on one piece
+  any-enchant-on-any-item: false    # true = e.g. Sharpness on a totem
+  allow-unbreakable: true
+
+# ---------------------------------------------------------------------------
+# Quick-buy shop (/shop, /qb). Click buys one, shift-click buys five. The menu
+# stays open. Totems auto-equip to an empty offhand, armor to an empty slot.
+# Prices are made up: change them to match what things cost where you play.
+# item: same format as kits, or build:helmet|chestplate|leggings|boots|set for
+# netherite armor with the buyer's /build enchants.
+# ---------------------------------------------------------------------------
+shop:
+  start-balance: 20000
+  kill-reward: 2500
+  respawn-floor: 5000     # respawning with less than this tops you up to it
+  items:
+    totem:      { slot: 10, name: "Totem of Undying", item: "TOTEM_OF_UNDYING", price: 750 }
+    xp:         { slot: 11, name: "XP Bottles", item: "EXPERIENCE_BOTTLE 64", price: 400 }
+    gapple:     { slot: 12, name: "Golden Apples", item: "GOLDEN_APPLE 16", price: 500 }
+    crystal:    { slot: 13, name: "End Crystals", item: "END_CRYSTAL 64", price: 500 }
+    obsidian:   { slot: 14, name: "Obsidian", item: "OBSIDIAN 64", price: 250 }
+    anchor:     { slot: 15, name: "Respawn Anchors", item: "RESPAWN_ANCHOR 16", price: 600 }
+    glowstone:  { slot: 16, name: "Glowstone", item: "GLOWSTONE 64", price: 250 }
+    pearl:      { slot: 19, name: "Ender Pearls", item: "ENDER_PEARL 16", price: 400 }
+    strength:   { slot: 20, name: "Strength II", item: "POTION potion:strong_strength", price: 200 }
+    speed:      { slot: 21, name: "Speed II", item: "POTION potion:strong_swiftness", price: 200 }
+    fireres:    { slot: 22, name: "Fire Resistance", item: "POTION potion:long_fire_resistance", price: 150 }
+    sword:      { slot: 23, name: "Netherite Sword", item: "NETHERITE_SWORD sharpness:5 unbreaking:3 mending:1", price: 2500 }
+    pickaxe:    { slot: 24, name: "Netherite Pickaxe", item: "NETHERITE_PICKAXE efficiency:5 unbreaking:3 mending:1", price: 1500 }
+    axe:        { slot: 25, name: "Netherite Axe", item: "NETHERITE_AXE sharpness:5 efficiency:5 unbreaking:3 mending:1", price: 2000 }
+    helmet:     { slot: 28, name: "Netherite Helmet", item: "build:helmet", price: 3000 }
+    chestplate: { slot: 29, name: "Netherite Chestplate", item: "build:chestplate", price: 4000 }
+    leggings:   { slot: 30, name: "Netherite Leggings", item: "build:leggings", price: 3500 }
+    boots:      { slot: 31, name: "Netherite Boots", item: "build:boots", price: 3000 }
+    armorset:   { slot: 33, name: "Full Armor Set", item: "build:set", price: 12000 }
+    shield:     { slot: 34, name: "Shield", item: "SHIELD unbreaking:3 mending:1", price: 300 }
+
+default-kit: crystal
+default-build: prot       # prot | blastlegs | blast
+
+# ---------------------------------------------------------------------------
+# Kits. Slot numbers: 0-8 hotbar, 9-35 main inventory, "offhand". "9-17" fills a range.
+# Item format:  MATERIAL [amount] [enchant:level ...] [potion:TYPE]
+# armor: true gives netherite armor enchanted with the player's /build.
+# Players rearrange items and type /kit save to keep their own layout.
+# ---------------------------------------------------------------------------
+kits:
+  crystal:
+    name: "<light_purple>Crystal"
+    icon: END_CRYSTAL
+    description:
+      - "Full crystal + anchor kit."
+      - "High-tier SMP gear."
+    armor: true
+    items:
+      "0": NETHERITE_SWORD sharpness:5 unbreaking:3 mending:1
+      "1": END_CRYSTAL 64
+      "2": OBSIDIAN 64
+      "3": RESPAWN_ANCHOR 64
+      "4": GLOWSTONE 64
+      "5": GOLDEN_APPLE 64
+      "6": ENDER_PEARL 16
+      "7": EXPERIENCE_BOTTLE 64
+      "8": TOTEM_OF_UNDYING
+      "9-17": TOTEM_OF_UNDYING
+      "18": END_CRYSTAL 64
+      "19": END_CRYSTAL 64
+      "20": OBSIDIAN 64
+      "21": GLOWSTONE 64
+      "22": RESPAWN_ANCHOR 64
+      "23": EXPERIENCE_BOTTLE 64
+      "24": EXPERIENCE_BOTTLE 64
+      "25": ENDER_PEARL 16
+      "26": GOLDEN_APPLE 64
+      "27": NETHERITE_PICKAXE efficiency:5 unbreaking:3 mending:1
+      "28": NETHERITE_AXE sharpness:5 efficiency:5 unbreaking:3 mending:1
+      "29": SHIELD unbreaking:3 mending:1
+      "30": POTION potion:strong_strength
+      "31": POTION potion:strong_swiftness
+      "32": POTION potion:long_fire_resistance
+      "33": POTION potion:strong_strength
+      "34": POTION potion:strong_swiftness
+      "35": TOTEM_OF_UNDYING
+      offhand: TOTEM_OF_UNDYING
+
+  anchor:
+    name: "<gold>Anchor"
+    icon: RESPAWN_ANCHOR
+    description:
+      - "No crystals: anchors + glowstone only."
+      - "Drill anchor placing, charging and safe-anchoring."
+    armor: true
+    items:
+      "0": NETHERITE_SWORD sharpness:5 unbreaking:3 mending:1
+      "1": RESPAWN_ANCHOR 64
+      "2": GLOWSTONE 64
+      "3": OBSIDIAN 64
+      "4": NETHERITE_PICKAXE efficiency:5 unbreaking:3 mending:1
+      "5": GOLDEN_APPLE 64
+      "6": ENDER_PEARL 16
+      "7": EXPERIENCE_BOTTLE 64
+      "8": TOTEM_OF_UNDYING
+      "9-17": TOTEM_OF_UNDYING
+      "18": RESPAWN_ANCHOR 64
+      "19": RESPAWN_ANCHOR 64
+      "20": GLOWSTONE 64
+      "21": GLOWSTONE 64
+      "22": GLOWSTONE 64
+      "23": EXPERIENCE_BOTTLE 64
+      "24": ENDER_PEARL 16
+      "25": NETHERITE_AXE sharpness:5 efficiency:5 unbreaking:3 mending:1
+      "26": SHIELD unbreaking:3 mending:1
+      "27": POTION potion:strong_strength
+      "28": POTION potion:strong_swiftness
+      "29": POTION potion:long_fire_resistance
+      offhand: TOTEM_OF_UNDYING
+
+  smp:
+    name: "<green>SMP Realistic"
+    icon: DIAMOND_PICKAXE
+    description:
+      - "What you'd actually carry on an SMP:"
+      - "5 totems, 1 stack of crystals, 16 anchors."
+      - "Trains resource management."
+    armor: true
+    items:
+      "0": NETHERITE_SWORD sharpness:5 unbreaking:3 mending:1
+      "1": END_CRYSTAL 64
+      "2": OBSIDIAN 64
+      "3": RESPAWN_ANCHOR 16
+      "4": GLOWSTONE 32
+      "5": GOLDEN_APPLE 32
+      "6": ENDER_PEARL 16
+      "7": EXPERIENCE_BOTTLE 64
+      "8": TOTEM_OF_UNDYING
+      "9": NETHERITE_PICKAXE efficiency:5 unbreaking:3 mending:1
+      "10": NETHERITE_AXE sharpness:5 efficiency:5 unbreaking:3 mending:1
+      "11-13": TOTEM_OF_UNDYING
+      "14": POTION potion:strong_strength
+      "15": POTION potion:strong_swiftness
+      "16": POTION potion:long_fire_resistance
+      "17": GOLDEN_CARROT 64
+      offhand: TOTEM_OF_UNDYING
+
+  sword:
+    name: "<aqua>Sword / NethPot"
+    icon: NETHERITE_SWORD
+    description:
+      - "No explosives, no totems."
+      - "Sword, axe and healing pots: aim and spacing."
+    armor: true
+    items:
+      "0": NETHERITE_SWORD sharpness:5 unbreaking:3 mending:1
+      "1": NETHERITE_AXE sharpness:5 efficiency:5 unbreaking:3 mending:1
+      "2": ENDER_PEARL 16
+      "3": GOLDEN_APPLE 64
+      "4": EXPERIENCE_BOTTLE 64
+      "5-8": SPLASH_POTION potion:strong_healing
+      "9": POTION potion:strong_strength
+      "10": POTION potion:strong_swiftness
+      "11": POTION potion:long_fire_resistance
+      "12": POTION potion:strong_strength
+      "13": POTION potion:strong_swiftness
+      "14": EXPERIENCE_BOTTLE 64
+      "15-35": SPLASH_POTION potion:strong_healing
+      offhand: SHIELD unbreaking:3 mending:1
+
+  mace:
+    name: "<dark_aqua>Mace"
+    icon: MACE
+    description:
+      - "Density + breach maces, wind charges, cobwebs."
+      - "Check your server allows maces before you rely on it."
+    armor: true
+    items:
+      "0": NETHERITE_SWORD sharpness:5 unbreaking:3 mending:1
+      "1": MACE density:5 wind_burst:1 unbreaking:3 mending:1
+      "2": MACE breach:4 unbreaking:3 mending:1
+      "3": WIND_CHARGE 64
+      "4": COBWEB 64
+      "5": GOLDEN_APPLE 64
+      "6": ENDER_PEARL 16
+      "7": NETHERITE_AXE sharpness:5 efficiency:5 unbreaking:3 mending:1
+      "8": TOTEM_OF_UNDYING
+      "9-14": TOTEM_OF_UNDYING
+      "15": WIND_CHARGE 64
+      "16": EXPERIENCE_BOTTLE 64
+      "17": EXPERIENCE_BOTTLE 64
+      "18": POTION potion:strong_strength
+      "19": POTION potion:strong_swiftness
+      "20": POTION potion:long_fire_resistance
+      "21": SHIELD unbreaking:3 mending:1
+      offhand: TOTEM_OF_UNDYING

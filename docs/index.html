@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CrystalTrainer: Crystal practice</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%238A3FA8' d='M1 1h6v6H1z'/%3E%3Cpath fill='%23fff' fill-opacity='.45' d='M1 1h6v1H1zM3 3h2v2H3z'/%3E%3C/svg%3E">
+<meta name="claude:search" content="Guide to CrystalTrainer, a Minecraft Paper plugin for crystal PvP practice servers, with an armor damage calculator and the default kits.">
+<meta name="description" content="Kits, duels, battles and dummies for a PvP practice server.">
+<meta property="og:title" content="CrystalTrainer: Crystal practice">
+<meta property="og:description" content="Kits, duels, battles and dummies for a PvP practice server.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tann2019.github.io/crystal-trainer/">
+<meta property="og:image" content="https://tann2019.github.io/crystal-trainer/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Commissioner:wght@400;500;600&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+/* ==== guide base: the same block in every plugin page ==== */
+:root {
+  --paper: #E7ECE3;      /* pale stone-green, not cream */
+  --panel: #F3F6F0;
+  --ink: #1E2A20;        /* moss-black */
+  --muted: #586A5C;
+  --line: #C7D1C4;
+  --good: #2F7D3A;
+  --bad: #B8382F;
+  --accent: #A8682A;     /* each page sets its own after this block */
+  --display: "Marcellus", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --body: "Commissioner", "Segoe UI", system-ui, sans-serif;
+  --pixel: "Silkscreen", "Courier New", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #131A15; --panel: #1A231C; --ink: #E2EADE; --muted: #9AAB9D; --line: #2C392F;
+    --good: #7FD08A; --bad: #F07A70; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #131A15; --panel: #1A231C; --ink: #E2EADE; --muted: #9AAB9D; --line: #2C392F;
+  --good: #7FD08A; --bad: #F07A70; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 16px/1.6 var(--body); }
+img, svg { max-width: 100%; }
+[hidden] { display: none !important; }
+.wrap { max-width: 60rem; margin: 0 auto; padding-inline: 16px; padding-block: 1.4rem 4rem; display: grid; gap: 3.5rem; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(2.6rem, 7vw, 4.4rem); letter-spacing: .01em; }
+h2 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); }
+h3 { font-size: 1.2rem; }
+p { margin: 0; max-width: 62ch; }
+a { color: inherit; text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent); text-underline-offset: .18em; }
+a:hover { text-decoration-color: var(--accent); }
+.lede { font-size: 1.15rem; color: var(--muted); max-width: 48ch; }
+.crumbs { font-size: .9rem; color: var(--muted); margin-bottom: -2rem; }
+.crumbs a { color: var(--muted); text-decoration: none; }
+.crumbs a:hover { color: var(--ink); text-decoration: underline; }
+header { display: grid; gap: .8rem; }
+.rule { height: 6px; width: 7.5rem; border-radius: 1px;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 18px, transparent 18px 24px); }
+section { display: grid; gap: 1.2rem; }
+kbd { font: .78rem/1 var(--pixel); background: var(--panel); border: 1px solid var(--line); border-bottom-width: 2px;
+  border-radius: 4px; padding: .18rem .4rem; color: var(--ink); white-space: nowrap; }
+.btn { font: 500 .95rem var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 999px; padding: .45rem .95rem; cursor: pointer; display: inline-flex; gap: .5rem; align-items: center; }
+.btn[aria-pressed="true"], .btn.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.btn:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 0; padding: 0; }
+.chips li { font-size: .9rem; padding: .2rem .6rem; border-radius: 4px; background: var(--panel); border: 1px solid var(--line); }
+.chips.yes li { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
+.chips.no li { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--bad) 60%, transparent); }
+.blocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.5rem; }
+.blocks h3 { margin-bottom: .5rem; }
+.ref { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2rem 2.5rem; }
+.ref dl { margin: 0; display: grid; gap: .75rem; align-content: start; }
+.ref dt { font-weight: 600; }
+.ref dd { margin: .1rem 0 0; color: var(--muted); }
+.numbers { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .55rem 1rem; margin: 0; align-content: start; }
+.numbers dt { font: 1.25rem/1.2 var(--display); color: var(--accent); font-variant-numeric: tabular-nums; }
+.numbers dd { margin: 0; color: var(--muted); align-self: center; }
+.note { font-size: .9rem; color: var(--muted); }
+/* Minecraft-looking bits: a chest menu, chat lines, the action bar */
+.mc { font-family: var(--pixel); }
+.mcmenu { background: #C6C6C6; color: #3F3F3F; padding: clamp(6px, 1.4vw, 12px); border: 2px solid; border-color: #fff #555 #555 #fff;
+  box-shadow: 0 0 0 2px #000; font: clamp(.6rem, 1.6vw, .8rem)/1.3 var(--pixel); width: max-content; max-width: 100%; }
+.mcmenu .t { margin-bottom: .55em; }
+.mcmenu .row { display: flex; gap: 2px; }
+.mcmenu .slot { width: clamp(28px, 7vw, 40px); aspect-ratio: 1; background: #8B8B8B; border: 2px solid; border-color: #373737 #fff #fff #373737;
+  display: grid; place-items: center; position: relative; padding: 0; font: inherit; color: #fff; }
+button.slot { cursor: pointer; }
+.mcmenu .slot:hover, .mcmenu .slot.hover { background: #b5b5b5; }
+.mcmenu .slot svg { width: 76%; height: 76%; image-rendering: pixelated; }
+.mcmenu .slot .n { position: absolute; right: 2px; bottom: 0; font: .62rem/1 var(--pixel); color: #fff; text-shadow: 1px 1px 0 #3f3f3f; }
+.mctip { background: #100010; color: #fff; border: 2px solid #2b0b5e; padding: .4em .55em; font: clamp(.6rem, 1.6vw, .8rem)/1.35 var(--pixel); width: max-content; max-width: 100%; }
+.chat { background: rgba(0, 0, 0, .55); color: #fff; font: clamp(.62rem, 1.7vw, .82rem)/1.5 var(--pixel); padding: .5em .7em; border-radius: 2px;
+  display: grid; gap: .1em; text-shadow: 1px 1px 0 #3f3f3f; overflow-wrap: anywhere; }
+.chat .g { color: #aaa; } .chat .y { color: #ffff55; } .chat .gr { color: #55ff55; } .chat .r { color: #ff5555; } .chat .a { color: #FFC94A; }
+.actionbar { font: clamp(.66rem, 1.8vw, .95rem)/1 var(--pixel); color: #FFC94A; text-shadow: 2px 2px 0 #3a2a00; white-space: nowrap; }
+footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); padding-top: 1.2rem; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; justify-content: space-between; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+/* ==== end guide base ==== */
+
+/* ==== shared by the plugin pages: download row, install steps, the other plugins ==== */
+.by { font-size: .95rem; color: var(--muted); margin-bottom: -2rem; }
+.by b { color: var(--ink); font-weight: 600; }
+.get { display: flex; flex-wrap: wrap; gap: .6rem .8rem; align-items: center; margin-top: .4rem; }
+.get a { text-decoration: none; }
+.get .main { background: var(--accent); border-color: var(--accent); color: var(--paper); font-weight: 600; }
+.get span { color: var(--muted); font-size: .9rem; }
+.install ol { margin: 0; padding-left: 1.3rem; display: grid; gap: .5rem; max-width: 64ch; }
+.install li::marker { color: var(--accent); font-weight: 600; }
+.install code { font: .9em ui-monospace, Consolas, monospace; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: .05rem .3rem; overflow-wrap: anywhere; }
+.more ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0 2rem; }
+.more a { display: block; padding: .65rem 0; text-decoration: none; border-top: 1px solid var(--line); height: 100%; }
+.more a b { font-weight: 600; }
+.more a:hover b { text-decoration: underline; text-decoration-color: var(--accent); }
+.more a span { display: block; color: var(--muted); font-size: .9rem; line-height: 1.4; }
+
+:root { --accent: #8A3FA8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --accent: #D08CF0; } }
+:root[data-theme="dark"] { --accent: #D08CF0; }
+.warn { border: 1px solid var(--bad); background: var(--panel); padding: 1rem 1.2rem; display: grid; gap: .35rem; border-radius: 6px; }
+.warn b { color: var(--bad); }
+.calc { display: grid; gap: 1.3rem; }
+.ctl { display: grid; gap: .9rem; }
+.ctl .line { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.ctl .line > span { font-weight: 600; min-width: 5.6rem; }
+.ctl input[type=range] { flex: 1 1 12rem; max-width: 22rem; accent-color: var(--accent); }
+.ctl output { font-variant-numeric: tabular-nums; min-width: 5.5rem; }
+.builds { display: grid; grid-template-columns: repeat(auto-fit, minmax(16.5rem, 1fr)); gap: 1rem; }
+.bld { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1rem 1.1rem 1.1rem; display: grid; gap: .55rem; align-content: start; }
+.bld.best { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.bld h3 { display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; }
+.bld h3 span { font: 500 .8rem var(--body); color: var(--accent); }
+.bld .sub { color: var(--muted); font-size: .9rem; line-height: 1.4; min-height: 2.8em; }
+.hearts { display: flex; gap: 2px; }
+.hearts svg { width: clamp(18px, 5vw, 22px); height: auto; }
+.bld .res { font-variant-numeric: tabular-nums; }
+.bld .res b { font-size: 1.15rem; }
+.ok { color: var(--good); }
+.pop { color: var(--bad); }
+.kits { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 1.5rem 2rem; align-items: start; }
+.kitinv { display: grid; gap: .5em; }
+.kitinv .g { display: grid; grid-template-columns: repeat(9, auto); gap: 2px; width: max-content; }
+.kitinfo { display: grid; gap: .8rem; min-width: 0; }
+.kitinfo .row2 { display: flex; flex-wrap: wrap; gap: .5rem; }
+.kitinfo ul { margin: 0; padding: 0; list-style: none; columns: 11rem; column-gap: 1.2rem; }
+.kitinfo li { break-inside: avoid; padding: .15rem 0; display: flex; gap: .5rem; align-items: center; font-size: .95rem; }
+.kitinfo li svg { width: 20px; height: 20px; flex: none; }
+.kitinfo li b { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 2.1rem; text-align: right; }
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.6rem 2rem; }
+.ways > div { display: grid; gap: .5rem; align-content: start; }
+.ways p { color: var(--muted); }
+code { font: .9em ui-monospace, Consolas, monospace; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: .05rem .3rem; }
+.warn code { background: var(--paper); }
+@media (max-width: 900px) { .kits { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="by"><b>CrystalTrainer</b>, a plugin for Paper servers</p>
+  <header>
+    <div class="rule" aria-hidden="true"></div>
+    <h1>Crystal practice</h1>
+    <p class="lede">Turns a spare server into a crystal and respawn-anchor PvP practice ground: full kits on join, duels, a queue, party battles and a dummy that reads out your damage.</p>
+    <div class="get"><a class="btn main" href="https://github.com/Tann2019/crystal-trainer/releases/latest">Download</a><a class="btn" href="https://github.com/Tann2019/crystal-trainer">Code on GitHub</a><span>Version 1.1.0 for Paper 26.3, Java 25. Free, MIT licensed.</span></div>
+  </header>
+
+  <div class="warn" role="note"><p><b>Only for a server that's just for practice.</b></p><p>It replaces everyone's inventory when they join and respawn, sends them to spawn, shrinks the world border and changes game rules. So it stays off until you set <code>practice-server: true</code> in its config. Never do that on a survival world.</p></div>
+
+  <section aria-labelledby="calcTitle">
+    <h2 id="calcTitle">What a hit costs you</h2>
+    <p>Everyone gets netherite armor. The enchantments are your choice, and they decide whether a crystal pops your totem. Pick a hit and compare the three armor builds.</p>
+    <div class="calc">
+      <div class="ctl">
+        <div class="line" role="group" aria-label="Hit" id="hits"><span>Hit</span><button class="btn" type="button" data-h="crystal" aria-pressed="true">End crystal</button><button class="btn" type="button" data-h="anchor" aria-pressed="false">Respawn anchor</button><button class="btn" type="button" data-h="crit" aria-pressed="false">Sword crit</button><button class="btn" type="button" data-h="strong" aria-pressed="false">Sword crit, Strength II</button></div>
+        <label class="line" id="distRow"><span>Distance</span><input type="range" id="dist" min="0" max="10" step="0.5" value="1"><output id="distOut"></output></label>
+        <div class="line" role="group" aria-label="Difficulty" id="diffs"><span>Difficulty</span><button class="btn" type="button" data-d="easy" aria-pressed="false">Easy</button><button class="btn" type="button" data-d="normal" aria-pressed="true">Normal</button><button class="btn" type="button" data-d="hard" aria-pressed="false">Hard</button></div>
+      </div>
+      <div class="builds" id="builds" aria-live="polite"></div>
+      <p class="note" id="rawNote"></p>
+    </div>
+    <p>Blast Protection counts double against explosions, and enchantments stop at 80% off. One Blast Protection IV piece next to three Protection IV pieces already gets there. Switch with <kbd>/build prot</kbd>, <kbd>/build blastlegs</kbd> or <kbd>/build blast</kbd>.</p>
+  </section>
+
+  <section aria-labelledby="kitTitle">
+    <h2 id="kitTitle">Kits</h2>
+    <p>Five to start with. Move things around and type <kbd>/kit save</kbd> to keep your own layout, or build your own from scratch with <kbd>/kit create</kbd>: any item, enchantments, names and armor trims.</p>
+    <div class="kits">
+      <div class="mcmenu"><div class="t" id="kitName">Crystal</div><div class="kitinv"><div class="g" id="kitMain"></div><div class="g" id="kitHot"></div></div></div>
+      <div class="kitinfo"><div class="row2" id="kitBtns" role="group" aria-label="Kits"></div><p id="kitWhat"></p><ul id="kitList"></ul></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="wayTitle">
+    <h2 id="wayTitle">Ways to fight</h2>
+    <div class="ways">
+      <div><h3>Queue</h3><p><kbd>/queue</kbd> pairs you with the next person who queues. Server kits only, so it's even.</p></div>
+      <div><h3>Duel</h3><p><kbd>/duel Alex crystal</kbd> sends a challenge with a button to accept. Your own custom kits work here.</p></div>
+      <div><h3>Battle</h3><p><kbd>/party invite Alex</kbd>, then <kbd>/battle</kbd>. Add <kbd>teams</kbd> to split into sides, or use <kbd>/battle all</kbd> for everyone online.</p></div>
+      <div><h3>Dummy</h3><p><kbd>/dummy</kbd> puts up a target in your armor build with endless totems. The action bar shows each hit, the running total and pops.</p></div>
+    </div>
+    <div class="chat" role="img" aria-label="Example chat from a duel: match found, a totem pop, the kill and the money for it"><span><span class="g">[CPvP]</span> Match found: Alex!</span><span><span class="g">[CPvP]</span> Alex vs Steve duel with the Crystal kit. Finding an open-world spot...</span><span><span class="y">⛨</span> Alex popped <span class="y">1</span> totem <span class="g">(11 left)</span></span><span><span class="r">☠</span> Alex <span class="g">(popped 12) was killed by</span> Steve <span class="r">[6.5❤]</span> <span class="y">[4 totems]</span></span><span><span class="g">[CPvP]</span> <span class="a">+$2500</span> for killing Alex. Balance <span class="a">$22.5k</span></span></div>
+    <p>Fights start somewhere random in the open world, with a 5 second freeze first. You can't refill mid-battle, and logging out within 15 seconds of a hit counts as a death. Crystal and anchor kills count for whoever set them off.</p>
+  </section>
+
+  <section aria-labelledby="refTitle" style="display:grid;gap:1.6rem">
+    <h2 id="refTitle">Quick reference</h2>
+    <div class="ref">
+      <dl>
+        <div><dt><kbd>/kits</kbd> · <kbd>/kit &lt;name&gt;</kbd></dt><dd>The menu, or straight to a kit. <kbd>/kit save</kbd> and <kbd>/kit reset</kbd> for your layout.</dd></div>
+        <div><dt><kbd>/kit create</kbd> · <kbd>edit</kbd> · <kbd>delete</kbd></dt><dd>Your own kits, up to 5.</dd></div>
+        <div><dt><kbd>/queue [kit]</kbd> · <kbd>/duel &lt;player&gt; [kit]</kbd></dt><dd>1v1s. <kbd>/queue leave</kbd> steps out, <kbd>/duel accept</kbd> takes a challenge.</dd></div>
+        <div><dt><kbd>/battle [all] [kit] [teams]</kbd></dt><dd>Your party, or everyone. <kbd>/battle stop</kbd> ends it.</dd></div>
+        <div><dt><kbd>/shop</kbd> · <kbd>/bal</kbd></dt><dd>Buy totems, crystals and armor mid-fight. Click for one, shift-click for five.</dd></div>
+        <div><dt><kbd>/rtp</kbd> · <kbd>/spawn</kbd> · <kbd>/autokit</kbd></dt><dd>A random spot, back to spawn, and whether you get your kit on respawn.</dd></div>
+        <div><dt><kbd>/stats</kbd> · <kbd>/top</kbd> · <kbd>/practice</kbd></dt><dd>Kills, pops and streaks, the leaderboard, and the full command list.</dd></div>
+      </dl>
+      <dl>
+        <div><dt><kbd>/buildspawn</kbd></dt><dd>Admins: builds a floating spawn island where you stand and makes it world spawn. Needs <kbd>crystaltrainer.admin</kbd>.</dd></div>
+        <div><dt><kbd>/eco give|set</kbd></dt><dd>Admins: change someone's money. Needs <kbd>crystaltrainer.eco</kbd>.</dd></div>
+        <div><dt><kbd>crystaltrainer.battle.all</kbd></dt><dd>Who may pull everyone online into a battle. Everyone, unless you take it away.</dd></div>
+        <div><dt><code>config.yml</code></dt><dd>Kits, shop prices, border, spawn size, timers and how far enchantments may go in the kit editor. Restart to apply.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="install" aria-labelledby="installTitle">
+    <h2 id="installTitle">Put it on your server</h2>
+    <ol>
+      <li>Download the jar from the <a href="https://github.com/Tann2019/crystal-trainer/releases/latest">latest release</a> and put it in your server's <code>plugins/</code> folder.</li>
+      <li>Start the server once. It writes <code>plugins/CrystalTrainer/config.yml</code> and stays off.</li>
+      <li>Set <code>practice-server: true</code> in that file and restart.</li>
+      <li>Want a spawn island? Type <kbd>/buildspawn</kbd>.</li>
+    </ol>
+  </section>
+
+  <section class="more" aria-labelledby="moreTitle">
+    <h2 id="moreTitle">More plugins</h2>
+    <ul>
+      <li><a href="https://tann2019.github.io/shrub-post/"><b>Mail and bounties</b><span>Letters, parcels and a bounty board that work while players are offline.</span></a></li>
+      <li><a href="https://tann2019.github.io/shrub-goals/"><b>Weekly goals</b><span>One shared target a week. Everyone who helps gets the reward.</span></a></li>
+      <li><a href="https://tann2019.github.io/shrub-landmarks/"><b>Landmarks</b><span>Name places, pin them on the web map and follow an arrow back.</span></a></li>
+      <li><a href="https://tann2019.github.io/shrub-deaths/"><b>Death notices</b><span>Every player death posted to Discord, worded as the game says it.</span></a></li>
+      <li><a href="https://tann2019.github.io/shrub-afk/"><b>AFK and stats</b><span>Idle players fade to grey, and anyone can look up stats.</span></a></li>
+      <li><a href="https://tann2019.github.io/shrub-sort/"><b>Sorted chests</b><span>Sneak and right-click a chest to sort it in creative order.</span></a></li>
+      <li><a href="https://tann2019.github.io/via-indignata/"><b>Fast travel by road</b><span>Fast travel between signs, but only along roads you built.</span></a></li>
+    </ul>
+  </section>
+
+  <footer><span>Not an official Minecraft product, and not connected to Mojang or Microsoft.</span><a href="https://github.com/Tann2019/crystal-trainer/issues">Report a problem</a></footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  // ------------------------------------------------------------ pixel icons (8x8, one letter per pixel)
+  const PAL = { k: "#1b1b1f", K: "#3a3a42", w: "#f4f4ee", W: "#d8d8d0", s: "#8f8f8f", S: "#6f6f6f", t: "#a8a8a8", b: "#6B4A26", B: "#8a6234", l: "#b98d55", L: "#d9b27c",
+    g: "#5EA03A", G: "#3F7A25", d: "#7a5233", D: "#5c3c24", c: "#4EE6D6", C: "#2CA89B", e: "#E8FFFA", y: "#FFD84A", Y: "#D99A1E", o: "#FF8A2B", r: "#C8281E", R: "#8A140E",
+    p: "#C06BE8", P: "#7B2FA8", q: "#F2B8FF", n: "#4b4248", N: "#6b5f66", x: "#15101f", X: "#33264d", a: "#1F8F78", A: "#0D5E50", h: "#E9BF6B", H: "#C08A38", j: "#9A6524", u: "#7CC530", v: "#5B8DEF", V: "#2F57B5", m: "#B9DDEB" };
+  const PIX = {
+    oak_log: "bBlLLlBbbBlLLlBbbBLllLBbbBLBBLBbbBLBBLBbbBLllLBbbBlLLlBbbBlLLlBb",
+    cobblestone: "stsSssttsSStsSssSsstSsSSttSSsttsssSstSssSttsSSStsssSsttstSSsSsst",
+    white_wool: "wwWwwwWwwWwwWwwwwwwWwwwWWwwwwWwwwwWwwwwwwwwwWwwWwWwwwwwwwwwWwwWw",
+    dirt: "dDdddDdddddDddddDddddddDddDddDddddddddddDdddDddddddDdddDdDdddddd",
+    torch: "...yw......oy......BB......BB......bB......bB......bB......bb...",
+    redstone: "..............r....rRr....rrRrr..rRrrRr..RrrRrr...RRRR..........",
+    iron_pickaxe: ".wwwwww.wW.bB.WwW..bB..Ws..bB..s...bB......bB......bB......bB...",
+    arrow: "......wW.....bWw....b......b......b.....Wb......wWW......W......",
+    golden_apple: "...b.......bg...yywyyY..ywyyyyY.yyyyyyY.yyyyyYY..yyyyY....YYY...",
+    bread: "..................hhhh...hhLhhH.hhLhhHHjhhhhHHj.HHHHjj..........",
+    coal: "...........kKk....kKKkk..kKkkkKkkkkkKkkkkkKkkkk..kkkkk..........",
+    diamond: "..........eccc...eccccC.ccccccCC.cccCCC...ccCC.....C............",
+    iron_ingot: "..........wwwww..wwwwwWs.wwwwWss.WWWWWss.WWWWWs..sssss..........",
+    sword: "......nN.....nNn....nNn..b.nNn..bbnNn....bBn....bBbb...Bb..b....",
+    crystal: ".qppppq.qp....pqp..ww..pp.wqqw.pp.wqqw.pp..ww..pqp....pq.qppppq.",
+    obsidian: "xXxxxXxxxxXxxxxXXxxxXxxxxxxXxxXxxXxxxxxxxxxxXxxXxxXxxxXxXxxxxXxx",
+    anchor: "XyypyyyXxXXXXXXxXxxPPxxXxxPqqPxxxxPqqPxxXxxPPxxXxXxxxxXxXXXXXXXX",
+    glowstone: "yhyYyhyYhyYyhwyhyYyhyyYyYyhwyYyhyhyYyhyyyYyhyYyhhwyYhyyYYyhyyhyY",
+    pearl: "...........aaA....acaaA..aeaaaaA.aaaaaAA.aaaaAAA..aAAAA.........",
+    xp: "...BB......tt.....tuut...tuyuut..uyuuug..uuuugg...uggg..........",
+    totem: "..yyyy....ykky....yyyY..yYyggyYyY.ygGY.Y..yyYY....YyYY.....YY...",
+    axe: "...nNn.....NNNb...nNNbN....nBb.....bB.....bB.....bB.....bB......",
+    pickaxe: ".NNNNNN.Nn.bB.nNn..bB..nk..bB..k...bB......bB......bB......bB...",
+    shield: ".lLLLLl..lBLBll..LBLLBL..lLBLLl..LBLLBL..lLLBll...lLLl.....ll...",
+    strength: "...bb......tt.....trrt...trrrrt..rorrrR..rrrrRR...RRRR..........",
+    speed: "...bb......tt.....tmmt...tmmmmt..mwmmmv..mmmmvv...vvvv..........",
+    fireres: "...bb......tt.....toot...toooot..oyoooY..ooooYY...YYYY..........",
+    healing: "...bb.k....tt.....trrt...trqrrt..rqrrrr..rrrrrR...RRRR..........",
+    mace: "...KKKK....KssKK...KsKSK...KKSKK...vVKK...vV.....vV.....vV......",
+    wind_charge: "..mmm....mwwwm..mwmmmwm.mwmwmwm.mwmmwwm..mwmmm....mmmm..........",
+    cobweb: "w..w..w..w.w.w....www..wwwwwwww...www....w.w.w..w..w..w...w.....",
+    carrot: ".....g.g.....gg....yyg....yyYy...yyYy...yYyy....yyy.....yy......",
+  };
+  const ICON = {};
+  for (const [id, px] of Object.entries(PIX)) ICON[id] = '<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">' +
+    [...px].map((c, i) => c === "." ? "" : '<rect x="' + i % 8 + '" y="' + (i >> 3) + '" width="1" height="1" fill="' + PAL[c] + '"/>').join("") + "</svg>";
+  // ------------------------------------------------------------ damage: the game's own formulas
+  const HEART = f => '<svg viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h3v1h1V0h3v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z" fill="#1b1b1f"/><path d="M1 1h3v1h1V1h3v3H7v1H6v1H5v1H4V6H3V5H2V4H1z" fill="#4b4248"/>' +
+    (f > 0 ? '<path d="' + (f < 1 ? "M1 1h3v1h1v5H4V6H3V5H2V4H1z" : "M1 1h3v1h1V1h3v3H7v1H6v1H5v1H4V6H3V5H2V4H1z") + '" fill="#E0302B"/><path d="M2 1h1v1H2z" fill="#ffb3ac"/>' : "") + "</svg>";
+  // name, what it is, protection against explosions, protection against melee (both in the game's EPF points)
+  const BUILDS = [["Full Protection", "Protection IV on all four pieces", 16, 16], ["Blast Legs", "Blast Protection IV leggings, Protection IV elsewhere", 20, 12], ["Full Blast", "Blast Protection IV on all four pieces", 20, 0]];
+  let hit = "crystal", diff = "normal";
+  function raw() {
+    if (hit === "crit") return 8 * 1.5 + 3;
+    if (hit === "strong") return 14 * 1.5 + 3;
+    const size = hit === "crystal" ? 12 : 10, i = Math.max(0, 1 - $("dist").value / size);
+    if (!i) return 0;
+    const d = (i * i + i) / 2 * 7 * size + 1;
+    return diff === "easy" ? Math.min(d / 2 + 1, d) : diff === "hard" ? d * 1.5 : d;
+  }
+  // full netherite: 20 armor, 12 toughness
+  const after = (d, epf) => d * (1 - Math.min(20, Math.max(4, 20 - d / 5)) / 25) * (1 - Math.min(20, epf) / 25);
+  function calc() {
+    const boom = hit === "crystal" || hit === "anchor", d = raw();
+    $("distRow").hidden = $("diffs").hidden = !boom;
+    $("distOut").textContent = $("dist").value + ($("dist").value === "1" ? " block" : " blocks");
+    const res = BUILDS.map(b => after(d, boom ? b[2] : b[3])), best = Math.min(...res);
+    $("builds").innerHTML = BUILDS.map((b, i) => {
+      const left = Math.ceil(Math.max(0, 20 - res[i])), top = d > 0 && res[i] - best < 1e-9;
+      let hearts = "";
+      for (let h = 0; h < 10; h++) hearts += HEART((left - h * 2) / 2);
+      return '<div class="bld' + (top ? " best" : "") + '"><h3>' + b[0] + (top ? "<span>takes least</span>" : "") + '</h3><p class="sub">' + b[1] + '</p><div class="hearts">' + hearts +
+        '</div><p class="res"><b>−' + (res[i] / 2).toFixed(1) + " hearts</b> " + (res[i] >= 20 ? '<span class="pop">pops a totem</span>' : '<span class="ok">you live</span>') + "</p></div>";
+    }).join("");
+    $("rawNote").textContent = (boom ? "From full health, with no golden apple hearts and nothing in the way." : "From full health: a fully charged crit with a Sharpness V netherite sword.") +
+      " Without armor it would be " + (d / 2).toFixed(1) + " hearts." + (boom ? " Same numbers as a Paper 26.3 server." : "");
+  }
+  const pick = (box, attr, set) => $(box).addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    set(b.dataset[attr]);
+    $(box).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    calc();
+  });
+  pick("hits", "h", v => { hit = v; });
+  pick("diffs", "d", v => { diff = v; });
+  $("dist").addEventListener("input", calc);
+  calc();
+
+  // ------------------------------------------------------------ the default kits, from config.yml
+  const NAME = { sword: "Netherite Sword", crystal: "End Crystal", obsidian: "Obsidian", anchor: "Respawn Anchor", glowstone: "Glowstone", golden_apple: "Golden Apple", pearl: "Ender Pearl", xp: "Bottle o' Enchanting", totem: "Totem of Undying",
+    pickaxe: "Netherite Pickaxe", axe: "Netherite Axe", shield: "Shield", strength: "Strength II", speed: "Speed II", fireres: "Fire Resistance", healing: "Splash Healing II", mace: "Mace", wind_charge: "Wind Charge", cobweb: "Cobweb", carrot: "Golden Carrot" };
+  const KITS = [{"name":"Crystal","what":"Full crystal + anchor kit. High-tier SMP gear.","items":[[0,"sword",1],[1,"crystal",64],[2,"obsidian",64],[3,"anchor",64],[4,"glowstone",64],[5,"golden_apple",64],[6,"pearl",16],[7,"xp",64],[8,"totem",1],[9,"totem",1],[10,"totem",1],[11,"totem",1],[12,"totem",1],[13,"totem",1],[14,"totem",1],[15,"totem",1],[16,"totem",1],[17,"totem",1],[18,"crystal",64],[19,"crystal",64],[20,"obsidian",64],[21,"glowstone",64],[22,"anchor",64],[23,"xp",64],[24,"xp",64],[25,"pearl",16],[26,"golden_apple",64],[27,"pickaxe",1],[28,"axe",1],[29,"shield",1],[30,"strength",1],[31,"speed",1],[32,"fireres",1],[33,"strength",1],[34,"speed",1],[35,"totem",1],["offhand","totem",1]]},{"name":"Anchor","what":"No crystals: anchors + glowstone only. Drill anchor placing, charging and safe-anchoring.","items":[[0,"sword",1],[1,"anchor",64],[2,"glowstone",64],[3,"obsidian",64],[4,"pickaxe",1],[5,"golden_apple",64],[6,"pearl",16],[7,"xp",64],[8,"totem",1],[9,"totem",1],[10,"totem",1],[11,"totem",1],[12,"totem",1],[13,"totem",1],[14,"totem",1],[15,"totem",1],[16,"totem",1],[17,"totem",1],[18,"anchor",64],[19,"anchor",64],[20,"glowstone",64],[21,"glowstone",64],[22,"glowstone",64],[23,"xp",64],[24,"pearl",16],[25,"axe",1],[26,"shield",1],[27,"strength",1],[28,"speed",1],[29,"fireres",1],["offhand","totem",1]]},{"name":"SMP Realistic","what":"What you'd actually carry on an SMP: 5 totems, 1 stack of crystals, 16 anchors. Trains resource management.","items":[[0,"sword",1],[1,"crystal",64],[2,"obsidian",64],[3,"anchor",16],[4,"glowstone",32],[5,"golden_apple",32],[6,"pearl",16],[7,"xp",64],[8,"totem",1],[9,"pickaxe",1],[10,"axe",1],[11,"totem",1],[12,"totem",1],[13,"totem",1],[14,"strength",1],[15,"speed",1],[16,"fireres",1],[17,"carrot",64],["offhand","totem",1]]},{"name":"Sword / NethPot","what":"No explosives, no totems. Sword, axe and healing pots: aim and spacing.","items":[[0,"sword",1],[1,"axe",1],[2,"pearl",16],[3,"golden_apple",64],[4,"xp",64],[5,"healing",1],[6,"healing",1],[7,"healing",1],[8,"healing",1],[9,"strength",1],[10,"speed",1],[11,"fireres",1],[12,"strength",1],[13,"speed",1],[14,"xp",64],[15,"healing",1],[16,"healing",1],[17,"healing",1],[18,"healing",1],[19,"healing",1],[20,"healing",1],[21,"healing",1],[22,"healing",1],[23,"healing",1],[24,"healing",1],[25,"healing",1],[26,"healing",1],[27,"healing",1],[28,"healing",1],[29,"healing",1],[30,"healing",1],[31,"healing",1],[32,"healing",1],[33,"healing",1],[34,"healing",1],[35,"healing",1],["offhand","shield",1]]},{"name":"Mace","what":"Density + breach maces, wind charges, cobwebs. Check your server allows maces before you rely on it.","items":[[0,"sword",1],[1,"mace",1],[2,"mace",1],[3,"wind_charge",64],[4,"cobweb",64],[5,"golden_apple",64],[6,"pearl",16],[7,"axe",1],[8,"totem",1],[9,"totem",1],[10,"totem",1],[11,"totem",1],[12,"totem",1],[13,"totem",1],[14,"totem",1],[15,"wind_charge",64],[16,"xp",64],[17,"xp",64],[18,"strength",1],[19,"speed",1],[20,"fireres",1],[21,"shield",1],["offhand","totem",1]]}];
+  const slot = s => '<div class="slot"' + (s ? ' title="' + NAME[s[0]] + '"' : "") + ">" + (s ? ICON[s[0]] + (s[1] > 1 ? '<span class="n">' + s[1] + "</span>" : "") : "") + "</div>";
+  function kit(i) {
+    const k = KITS[i], at = {}, sum = new Map();
+    k.items.forEach(([s, id, n]) => { at[s] = [id, n]; sum.set(id, (sum.get(id) || 0) + n); });
+    $("kitName").textContent = k.name;
+    let main = "", hot = "";
+    for (let s = 9; s < 36; s++) main += slot(at[s]);
+    for (let s = 0; s < 9; s++) hot += slot(at[s]);
+    $("kitMain").innerHTML = main;
+    $("kitHot").innerHTML = hot;
+    $("kitWhat").textContent = k.what + " " + NAME[at.offhand[0]] + " in the offhand.";
+    $("kitList").innerHTML = [...sum].map(([id, n]) => "<li><b>" + n + "</b>" + ICON[id] + NAME[id] + "</li>").join("");
+    $("kitBtns").querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+  }
+  $("kitBtns").innerHTML = KITS.map(k => '<button class="btn" type="button">' + k.name + "</button>").join("");
+  $("kitBtns").addEventListener("click", e => { const b = e.target.closest("button"); if (b) kit([...$("kitBtns").children].indexOf(b)); });
+  kit(0);
+})();
+</script>
+</body>
+</html>
